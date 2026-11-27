@@ -2943,14 +2943,26 @@ impl State {
             }
         }
 
-        if matches!(self.interaction, Interaction::AutoScrolling { .. })
-            && matches!(
-                event,
-                Event::Mouse(mouse::Event::ButtonPressed(_) | mouse::Event::WheelScrolled { .. })
-                    | Event::Touch(_)
-                    | Event::Keyboard(_)
-            )
-        {
+        let stops_auto_scroll = match event {
+            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Middle)) => {
+                matches!(
+                    self.interaction,
+                    Interaction::AutoScrolling { origin, current, .. }
+                        if {
+                            let moved = current - origin;
+
+                            moved.x.abs() >= AUTOSCROLL_DEADZONE
+                                || moved.y.abs() >= AUTOSCROLL_DEADZONE
+                        }
+                )
+            }
+            Event::Mouse(mouse::Event::ButtonPressed(_) | mouse::Event::WheelScrolled { .. })
+            | Event::Touch(_)
+            | Event::Keyboard(_) => matches!(self.interaction, Interaction::AutoScrolling { .. }),
+            _ => false,
+        };
+
+        if stops_auto_scroll {
             self.interaction = Interaction::None;
             interact.capture = true;
             interact.invalidate_layout = true;
