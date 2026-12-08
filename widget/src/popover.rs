@@ -393,6 +393,18 @@ pub enum Position {
     Left,
     /// The popover will appear on the right of the widget.
     Right,
+    /// The popover will appear on top of the widget, with its left edge
+    /// aligned to the left edge of the widget.
+    TopLeft,
+    /// The popover will appear on top of the widget, with its right edge
+    /// aligned to the right edge of the widget.
+    TopRight,
+    /// The popover will appear below the widget, with its left edge aligned
+    /// to the left edge of the widget.
+    BottomLeft,
+    /// The popover will appear below the widget, with its right edge
+    /// aligned to the right edge of the widget.
+    BottomRight,
 }
 
 impl From<Position> for crate::overlay::Position {
@@ -405,6 +417,10 @@ impl From<Position> for crate::overlay::Position {
             Position::Bottom => Self::Bottom,
             Position::Left => Self::Left,
             Position::Right => Self::Right,
+            Position::TopLeft => Self::TopLeft,
+            Position::TopRight => Self::TopRight,
+            Position::BottomLeft => Self::BottomLeft,
+            Position::BottomRight => Self::BottomRight,
         }
     }
 }

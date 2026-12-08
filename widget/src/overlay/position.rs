@@ -18,6 +18,18 @@ pub enum Position {
     Left,
     /// The popup will appear on the right of the widget.
     Right,
+    /// The popup will appear on top of the widget, with its left edge
+    /// aligned to the left edge of the widget.
+    TopLeft,
+    /// The popup will appear on top of the widget, with its right edge
+    /// aligned to the right edge of the widget.
+    TopRight,
+    /// The popup will appear below the widget, with its left edge aligned
+    /// to the left edge of the widget.
+    BottomLeft,
+    /// The popup will appear below the widget, with its right edge aligned
+    /// to the right edge of the widget.
+    BottomRight,
     /// The popup will follow the cursor.
     FollowCursor,
 }
@@ -67,6 +79,23 @@ impl Position {
             Position::Bottom => Side::Bottom.offset(content_bounds, popup, gap),
             Position::Left => Side::Left.offset(content_bounds, popup, gap),
             Position::Right => Side::Right.offset(content_bounds, popup, gap),
+            // The corner variants pin the popup to a side, like `Top` and
+            // `Bottom`, but align one of its edges with the base instead of
+            // centering it.
+            Position::TopLeft => {
+                Point::new(content_bounds.x, content_bounds.y - popup.height - gap)
+            }
+            Position::TopRight => Point::new(
+                content_bounds.x + content_bounds.width - popup.width,
+                content_bounds.y - popup.height - gap,
+            ),
+            Position::BottomLeft => {
+                Point::new(content_bounds.x, content_bounds.y + content_bounds.height + gap)
+            }
+            Position::BottomRight => Point::new(
+                content_bounds.x + content_bounds.width - popup.width,
+                content_bounds.y + content_bounds.height + gap,
+            ),
         };
 
         let mut rectangle = Rectangle {
