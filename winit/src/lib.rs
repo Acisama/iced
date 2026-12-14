@@ -1352,9 +1352,12 @@ fn run_action<'a, P, C>(
                     events.push((id, core::Event::Window(core::window::Event::Closed)));
                 }
 
-                if window_manager.is_empty() {
-                    *compositor = None;
-                }
+                // The compositor is kept alive on purpose. Building a new one
+                // for the next window means creating a new wgpu device and
+                // configuring a fresh surface, which wgpu can reject while the
+                // queue still has the new device's font uploads in flight
+                // (a fatal `GpuWaitTimeout`). Apps that close their last
+                // window and open a new one later - a tray app - would crash.
             }
             window::Action::GetOldest(channel) => {
                 let id = window_manager.iter_mut().next().map(|(id, _window)| id);
