@@ -189,6 +189,13 @@ impl Compositor {
 
             match result {
                 Ok((device, queue)) => {
+                    // wgpu turns uncaptured errors into panics, which takes the
+                    // whole app down. Log them instead, so a surface that fails to
+                    // configure or present only skips a frame until it recovers.
+                    device.on_uncaptured_error(std::sync::Arc::new(|error| {
+                        log::error!("wgpu: {error}");
+                    }));
+
                     let engine = Engine::new(
                         &adapter,
                         device,
